@@ -1,13 +1,14 @@
-#define AppVersion "0.69"
+#define AppVersion "0.70"
+#define ProductName "CT7ASY S-Meter"
 #define BuildRoot SourcePath
 [Setup]
 AppId={{928C576F-65CF-47AC-A84A-10CE9828D3E4}
-AppName=Flex Meter
+AppName={#ProductName}
 AppVersion={#AppVersion}
 AppPublisher=Eduardo Arraia
 DefaultDirName=C:\CT7ASY\Flex Meter
 UsePreviousAppDir=no
-DefaultGroupName=Flex Meter
+DefaultGroupName={#ProductName}
 UninstallDisplayIcon={app}\FlexMeter-flat.ico
 OutputDir={#BuildRoot}\dist
 OutputBaseFilename=Instalar-Flex-Meter-{#AppVersion}
@@ -21,7 +22,7 @@ CloseApplications=yes
 RestartApplications=no
 SetupLogging=yes
 SetupIconFile={#BuildRoot}\FlexMeter.ico
-VersionInfoVersion=0.69.0.0
+VersionInfoVersion={#AppVersion}.0.0
 InfoAfterFile={#BuildRoot}\Instalacao-Flex-Meter.txt
 
 [Languages]
@@ -34,13 +35,13 @@ Source: "{#BuildRoot}\FlexMeter.exe.config"; DestDir: "{app}"; Flags: ignorevers
 Source: "{#BuildRoot}\Instalacao-Flex-Meter.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\Flex Meter"; Filename: "{app}\FlexMeter.exe"; IconFilename: "{app}\FlexMeter-flat.ico"
-Name: "{autodesktop}\Flex Meter"; Filename: "{app}\FlexMeter.exe"; IconFilename: "{app}\FlexMeter-flat.ico"
+Name: "{autoprograms}\{#ProductName}"; Filename: "{app}\FlexMeter.exe"; IconFilename: "{app}\FlexMeter-flat.ico"
+Name: "{autodesktop}\{#ProductName}"; Filename: "{app}\FlexMeter.exe"; IconFilename: "{app}\FlexMeter-flat.ico"
 
 [Run]
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""FlexMeter-CT7ASY-Local-UDP"" program=""{app}\FlexMeter.exe"""; Flags: runhidden waituntilterminated; Check: IsAdminInstallMode
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""FlexMeter-CT7ASY-Local-UDP"" dir=in action=allow program=""{app}\FlexMeter.exe"" protocol=UDP remoteip=LocalSubnet profile=any"; Flags: runhidden waituntilterminated; Check: IsAdminInstallMode
-Filename: "{app}\FlexMeter.exe"; Parameters: "--configure"; Description: "Abrir o Flex Meter e configurar o indicativo"; Flags: postinstall nowait skipifsilent runasoriginaluser; Check: CanLaunch
+Filename: "{app}\FlexMeter.exe"; Parameters: "--configure"; Description: "Abrir o {#ProductName} e configurar o indicativo"; Flags: postinstall nowait skipifsilent runasoriginaluser; Check: CanLaunch
 
 [UninstallRun]
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""FlexMeter-CT7ASY-Local-UDP"" program=""{app}\FlexMeter.exe"""; Flags: runhidden waituntilterminated; RunOnceId: "RemoveFlexMeterUDP"; Check: IsAdminInstallMode

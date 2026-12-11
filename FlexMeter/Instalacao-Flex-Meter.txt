@@ -1,4 +1,4 @@
-FLEX METER 0.69 — Eduardo Arraia
+CT7ASY S-Meter 0.70 — Eduardo Arraia
 
 Executa Instalar-Flex-Meter-0.69.exe e segue os passos.
 A pasta de instalação predefinida é C:\CT7ASY\Flex Meter, também ao atualizar versões anteriores. As definições pessoais são preservadas.
@@ -10,11 +10,11 @@ Inclui um atalho no menu Iniciar, um atalho automático no Ambiente de Trabalho
 e desinstalação nas Definições do Windows. A instalação para todos os utilizadores
 configura a receção UDP do programa, limitada à rede local.
 
-As definições e a posição da janela continuam na pasta pessoal de dados do Flex Meter
+As definições e a posição da janela continuam na pasta de dados já usada pela aplicação
 e são preservadas na atualização e na desinstalação.
 
 O SmartSDR CAT é necessário apenas para ligação por porta série e deve ser instalado
-separadamente a partir da FlexRadio. Por IP, o Flex Meter liga diretamente ao rádio.
+separadamente a partir da FlexRadio. Por IP, o CT7ASY S-Meter liga diretamente ao rádio.
 
 O executável e o instalador ainda não têm assinatura digital comercial, pelo que
 o Windows pode mostrar avisos de reputação ou analisar o ficheiro.
@@ -26,7 +26,7 @@ FlexRadio e SmartSDR são marcas dos respetivos titulares.
 .NET oficial: https://dotnet.microsoft.com/download/dotnet-framework/net48
 Inno Setup: https://jrsoftware.org/
 
-Após a instalação, a opção de abrir o programa apresenta a Configuração. O indicativo é opcional e aparece a seguir a FLEX METER; pode ser alterado mais tarde na Configuração.
+Após a instalação, a opção de abrir o programa apresenta a Configuração. O indicativo é opcional e aparece a seguir a CT7ASY S-Meter; pode ser alterado mais tarde na Configuração.
 
 
 

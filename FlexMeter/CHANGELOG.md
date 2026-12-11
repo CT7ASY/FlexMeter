@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.70
+
+Novo nome visível: CT7ASY S-Meter. Mantêm-se o endereço das atualizações, a identidade do instalador e a pasta das definições.
+
 ## 0.69
 
 Cantos arredondados e melhorias no contorno da janela. Corrigido o alinhamento da moldura ao iniciar a aplicação.

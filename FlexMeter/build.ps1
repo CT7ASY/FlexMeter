@@ -22,7 +22,7 @@ if($InnoCompiler){
 if($AtualizarPrograma){
  $target=Join-Path $projectRoot 'FlexMeter-v0.2.exe'
  $running=Get-Process -Name 'FlexMeter-v0.2' -ErrorAction SilentlyContinue | Where-Object {$_.Path -eq $target}
- if($running){throw 'Fecha o Flex Meter e repete com -AtualizarPrograma. O instalador já foi criado em dist.'}
+ if($running){throw 'Fecha o CT7ASY S-Meter e repete com -AtualizarPrograma. O instalador já foi criado em dist.'}
  Copy-Item -LiteralPath $program -Destination $target -Force
 }
 if($installerBuilt){Write-Output 'Compilação concluída: programa em build; instalador em dist.'}else{Write-Output 'Compilação concluída: programa em build.'}
