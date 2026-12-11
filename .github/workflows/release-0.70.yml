@@ -1,0 +1,84 @@
+name: Build and test CT7ASY S-Meter 0.70
+on:
+  push:
+    branches: [release/ct7asy-s-meter-0.70]
+permissions:
+  contents: read
+concurrency: ct7asy-s-meter-0-70
+jobs:
+  release:
+    if: github.repository == 'CT7ASY/FlexMeter'
+    runs-on: windows-2022
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_SHA: ef8b8adb593f710b06688c369d3b7609f1f539bf
+    steps:
+      - name: Fetch the approved source
+        shell: pwsh
+        run: |
+          git clone https://github.com/CT7ASY/FlexMeter.git source
+          if ($LASTEXITCODE) { throw 'Clone failed' }
+          git -C source checkout --detach $env:SOURCE_SHA
+          if ($LASTEXITCODE) { throw 'Checkout failed' }
+      - name: Compile EXE and installer
+        shell: pwsh
+        run: |
+          $inno = @("$env:ProgramFiles\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (!$inno) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -notin 0,3010) { throw "Inno Setup installation failed: $LASTEXITCODE" }
+            $inno = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          & .\source\FlexMeter\build.ps1 -InnoCompiler $inno
+          if (!(Test-Path .\source\FlexMeter\dist\Instalar-Flex-Meter-0.70.exe)) { throw 'No compatible installer asset' }
+      - name: Test the in-place Windows upgrade
+        shell: pwsh
+        run: |
+          $previous = Join-Path $env:RUNNER_TEMP 'Instalar-Flex-Meter-0.69.exe'
+          gh release download v0.69 --repo $env:GITHUB_REPOSITORY --pattern 'Instalar-Flex-Meter-0.69.exe' --output $previous
+          if ($LASTEXITCODE) { throw 'Could not download v0.69' }
+          if ((Get-FileHash $previous).Hash -ne '6d7a841d3b76dc80a4e94722c35ab632bfbb8c14cc67d7443a9fc9586149b1f7') { throw 'Unexpected v0.69 checksum' }
+          function Install($Path) {
+            $process = Start-Process $Path -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/ALLUSERS' -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "Installation failed ($($process.ExitCode)): $Path" }
+          }
+          function FindInstall {
+            $roots = @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall')
+            Get-ChildItem $roots -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -eq '{928C576F-65CF-47AC-A84A-10CE9828D3E4}_is1' } | ForEach-Object { Get-ItemProperty $_.PSPath }
+          }
+          Install $previous
+          $before = @(FindInstall)
+          if ($before.Count -ne 1 -or $before[0].DisplayVersion -ne '0.69') { throw 'Existing v0.69 install identity not verified' }
+          $exe = 'C:\CT7ASY\Flex Meter\FlexMeter.exe'
+          $oldHash = (Get-FileHash $exe).Hash
+          $settings = Join-Path $env:LOCALAPPDATA 'CT7ASY\FlexMeter\settings.ini'
+          $null = New-Item -ItemType Directory -Force (Split-Path $settings)
+          Set-Content -LiteralPath $settings -Value 'callsign=CT7ASY'
+          $settingsHash = (Get-FileHash $settings).Hash
+          $installer = (Resolve-Path .\source\FlexMeter\dist\Instalar-Flex-Meter-0.70.exe).Path
+          Install $installer
+          $after = @(FindInstall)
+          if ($after.Count -ne 1 -or $after[0].PSPath -ne $before[0].PSPath -or $after[0].DisplayVersion -ne '0.70' -or $after[0].DisplayName -notlike 'CT7ASY S-Meter*') { throw 'Upgrade did not replace the original install' }
+          if ((Get-FileHash $exe).Hash -eq $oldHash -or (Get-FileHash $settings).Hash -ne $settingsHash) { throw 'Executable was not replaced or settings were modified' }
+          if ((Get-FileHash $exe).Hash -ne (Get-FileHash .\source\FlexMeter\build\FlexMeter.exe).Hash) { throw 'Installed EXE differs from compiled EXE' }
+          $preview = Join-Path $env:RUNNER_TEMP 'CT7ASY-S-Meter.png'
+          $run = Start-Process $exe -ArgumentList '--preview', $preview, '700', '476' -PassThru
+          if (!$run.WaitForExit(30000)) { $run.Kill(); throw 'Installed application preview timed out' }
+          if ($run.ExitCode -ne 0 -or !(Test-Path $preview) -or (Get-Item $preview).Length -lt 1000) { throw 'Installed application preview test failed' }
+          Write-Host 'PASS: v0.69 to v0.70 in-place upgrade, same installer identity, settings retained, installed UI opened.'
+      - name: Prepare installer checksum
+        shell: pwsh
+        run: |
+          $asset = Get-Item .\source\FlexMeter\dist\Instalar-Flex-Meter-0.70.exe
+          $hash = (Get-FileHash $asset).Hash.ToLowerInvariant()
+          "$hash  $($asset.Name)" | Set-Content (Join-Path $asset.Directory.FullName 'SHA256SUMS.txt') -Encoding ascii
+      - name: Save tested installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: CT7ASY-S-Meter-0.70
+          path: |
+            source/FlexMeter/dist/Instalar-Flex-Meter-0.70.exe
+            source/FlexMeter/dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
