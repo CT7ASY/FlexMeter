@@ -1,4 +1,4 @@
-#define AppVersion "0.70"
+﻿#define AppVersion "0.71"
 #define ProductName "CT7ASY S-Meter"
 #define BuildRoot SourcePath
 [Setup]

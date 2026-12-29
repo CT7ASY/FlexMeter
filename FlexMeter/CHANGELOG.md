@@ -1,4 +1,8 @@
-# Histórico de versões
+﻿# Histórico de versões
+
+## 0.71
+
+Adicionados traços intermédios de 5 em 5 dB na escala acima de S9, com metade do comprimento e sem numeração.
 
 ## 0.70
 

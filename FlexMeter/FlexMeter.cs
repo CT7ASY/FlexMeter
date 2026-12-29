@@ -105,7 +105,7 @@ partial class FlexMeter:Form {
  bool updateCheckRunning=false;
  public static Version ParseReleaseVersion(string tag){var m=Regex.Match(tag??"",@"^v?(\d+\.\d+(?:\.\d+){0,2})$");Version v;if(!m.Success||!Version.TryParse(m.Groups[1].Value,out v))return null;return new Version(v.Major,v.Minor,Math.Max(0,v.Build),Math.Max(0,v.Revision));}
  public static Version PublishedVersion(string json){var data=new JavaScriptSerializer{MaxJsonLength=1048576}.Deserialize<Dictionary<string,object>>(json);object value;if(data==null||!data.TryGetValue("tag_name",out value))return null;object draft,pre;if((data.TryGetValue("draft",out draft)&&draft is bool&&(bool)draft)||(data.TryGetValue("prerelease",out pre)&&pre is bool&&(bool)pre))return null;return ParseReleaseVersion(value as string);}
- const string AppVersion="0.70";
+ const string AppVersion="0.71";
  string callsign="";bool callsignConfigured=false;
  public static string NormalizeCallsign(string value){return value.Trim().ToUpperInvariant();}
  public static bool ValidCallsign(string value){return value.Length==0||Regex.IsMatch(value,@"^[A-Z0-9/\-]{1,20}$");}
@@ -324,6 +324,7 @@ partial class FlexMeter:Form {
   using(var white=new Pen(Color.WhiteSmoke,2))g.DrawArc(white,-60,98,620,620,234,s9-234);
   using(var red=new Pen(Color.FromArgb(239,43,53),2))g.DrawArc(red,-60,98,620,620,s9,306-s9);
   using(var f=new Font("Arial",11,FontStyle.Regular))for(int i=0;i<=15;i++){double level=i<=9?-127+i*6:-73+(i-9)*10;double a=SignalAngle(level);bool over=i>9;using(var p=new Pen(over?Color.FromArgb(239,43,53):Color.WhiteSmoke,2))g.DrawLine(p,P(a,310),P(a,321));PointF t=P(a,341);Center(g,i<=9?i.ToString():((i-9)*10).ToString(),f,over?SignalRedBrush:Brushes.WhiteSmoke,t.X,t.Y-9);}
+  using(var minorTick=new Pen(Color.FromArgb(239,43,53),2))for(int db=5;db<60;db+=10){double a=SignalAngle(-73+db);g.DrawLine(minorTick,P(a,310),P(a,315.5));}
   using(var f=new Font("Arial",10,FontStyle.Regular)){Center(g,T("Unidades S"),f,Brushes.SlateGray,250,166);Center(g,T("dB acima do S9"),f,SignalRedBrush,250,189);}
   g.Restore(canvas);
  }

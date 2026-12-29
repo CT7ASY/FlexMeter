@@ -1,4 +1,4 @@
-CT7ASY S-Meter 0.70 — Eduardo Arraia
+﻿CT7ASY S-Meter 0.71 — Eduardo Arraia
 
 Executa Instalar-Flex-Meter-0.69.exe e segue os passos.
 A pasta de instalação predefinida é C:\CT7ASY\Flex Meter, também ao atualizar versões anteriores. As definições pessoais são preservadas.
