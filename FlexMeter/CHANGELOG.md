@@ -1,5 +1,9 @@
 ﻿# Histórico de versões
 
+## 0.72
+
+O cabeçalho mostra apenas S-Meter quando o campo do indicativo está vazio. Se preencheres o campo na Configuração, o teu indicativo aparece uma única vez, à direita do título.
+
 ## 0.71
 
 Adicionados traços intermédios de 5 em 5 dB na escala acima de S9, com metade do comprimento e sem numeração.

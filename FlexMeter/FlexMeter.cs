@@ -105,8 +105,9 @@ partial class FlexMeter:Form {
  bool updateCheckRunning=false;
  public static Version ParseReleaseVersion(string tag){var m=Regex.Match(tag??"",@"^v?(\d+\.\d+(?:\.\d+){0,2})$");Version v;if(!m.Success||!Version.TryParse(m.Groups[1].Value,out v))return null;return new Version(v.Major,v.Minor,Math.Max(0,v.Build),Math.Max(0,v.Revision));}
  public static Version PublishedVersion(string json){var data=new JavaScriptSerializer{MaxJsonLength=1048576}.Deserialize<Dictionary<string,object>>(json);object value;if(data==null||!data.TryGetValue("tag_name",out value))return null;object draft,pre;if((data.TryGetValue("draft",out draft)&&draft is bool&&(bool)draft)||(data.TryGetValue("prerelease",out pre)&&pre is bool&&(bool)pre))return null;return ParseReleaseVersion(value as string);}
- const string AppVersion="0.71";
+ const string AppVersion="0.72";
  string callsign="";bool callsignConfigured=false;
+ static string MeterTitle(string call){return call.Length==0?"S-Meter":"S-Meter — "+call;}
  public static string NormalizeCallsign(string value){return value.Trim().ToUpperInvariant();}
  public static bool ValidCallsign(string value){return value.Length==0||Regex.IsMatch(value,@"^[A-Z0-9/\-]{1,20}$");}
  public static Point FreeDialogLocation(Size size,Rectangle[] areas,Rectangle[] occupied,Rectangle owner){Point best=owner.Location;long bestOverlap=long.MaxValue;double bestDistance=double.MaxValue;
@@ -315,7 +316,7 @@ partial class FlexMeter:Form {
  void RenderMeter(Graphics g){var canvas=g.Save();g.TranslateTransform(viewX,viewY);g.ScaleTransform(viewScale,viewScale);g.SmoothingMode=SmoothingMode.HighQuality;g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;g.PixelOffsetMode=PixelOffsetMode.HighQuality;
   using(var background=FrameGradient(new Rectangle(0,0,500,340)))g.FillRectangle(background,0,0,500,340);
   using(var edge=new LinearGradientBrush(new Rectangle(0,0,500,340),Color.FromArgb(86,150,195),Color.FromArgb(14,48,72),90f))using(var border=new Pen(edge,1))using(var outline=RoundedFrame(new RectangleF(1,1,498,338),FrameCornerRadius))g.DrawPath(border,outline);
-  using(var f=new Font("Arial",12,FontStyle.Regular))Center(g,AppDisplayName+(callsign.Length>0&&!string.Equals(callsign,"CT7ASY",StringComparison.OrdinalIgnoreCase)?" — "+callsign:""),f,Brushes.WhiteSmoke,250,4);
+  using(var f=new Font("Arial",12,FontStyle.Regular))Center(g,MeterTitle(callsign),f,Brushes.WhiteSmoke,250,4);
   g.TranslateTransform(0,-12);
   using(var accent=new Pen(Color.FromArgb(0,154,255),2))g.DrawLine(accent,24,45,476,45);
   using(var b=new SolidBrush(Color.FromArgb(3,24,41)))g.FillRectangle(b,24,52,452,244);
