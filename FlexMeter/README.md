@@ -6,7 +6,7 @@ Medidor de sinal independente para rádios FlexRadio, com leitura contínua e re
 
 [**Descarregar a versão mais recente para Windows**](https://github.com/CT7ASY/FlexMeter/releases/latest)
 
-![Demonstração com valores simulados, captada antes da mudança de nome](images/flex-meter.png)
+![S-Meter sem indicativo configurado, com leituras simuladas](images/flex-meter.png)
 
 ## Funcionalidades
 
